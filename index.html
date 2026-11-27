@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Suara Publik - Polling Interaktif</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         .bar-transition { transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
     </style>
@@ -43,9 +42,7 @@
 
     <script>
         const SUPABASE_URL = 'https://glgfuojxrvcxqcxkfkgf.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsZ2Z1b2p4cnZjeHFjeGtma2dmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzI1MTksImV4cCI6MjExMTM0ODUxOX0.1zrqV9z8acgnYja7uMnehw-Lc-PHZfUobbsw26Bel2A';
-
-        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const SUPABASE_KEY = 'sb_publishable_0BeD_By8EhimyWv5rIrg8g_mo2GBSxd';
 
         let pollData = [];
         let isSubmitting = false;
@@ -53,24 +50,36 @@
         let selectedOptionId = parseInt(localStorage.getItem('user_choice_poll_1')) || null;
 
         async function loadPollData() {
-            const { data, error } = await db
-                .from('poll_options')
-                .select('id, option_text, votes, sort_order')
-                .order('sort_order', { ascending: true });
+            try {
+                const response = await fetch(
+                    `${SUPABASE_URL}/rest/v1/poll_options?select=id,option_text,votes,sort_order&order=sort_order.asc`,
+                    {
+                        method: 'GET',
+                        headers: {
+                            'apikey': SUPABASE_KEY,
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
 
-            if (error) {
+                if (!response.ok) {
+                    const errDetail = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errDetail}`);
+                }
+
+                const data = await response.json();
+                pollData = data.map(item => ({
+                    id: item.id,
+                    text: item.option_text,
+                    votes: Number(item.votes)
+                }));
+
+                renderPoll();
+            } catch (err) {
+                console.error('Detail error Supabase:', err);
                 document.getElementById('poll-options').innerHTML =
-                    `<div class="text-sm text-red-500 py-3">Gagal memuat data polling. Periksa konfigurasi Supabase.</div>`;
-                return;
+                    `<div class="text-sm text-red-500 py-3">Gagal memuat data polling (${err.message}).</div>`;
             }
-
-            pollData = data.map(item => ({
-                id: item.id,
-                text: item.option_text,
-                votes: Number(item.votes)
-            }));
-
-            renderPoll();
         }
 
         function renderPoll() {
@@ -120,22 +129,34 @@
             document.getElementById('status-msg').innerText = "Mengirim suara...";
             renderPoll();
 
-            const { error } = await db.rpc('increment_vote', { opt_id: id });
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/increment_vote`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ opt_id: id })
+                });
 
-            if (error) {
+                if (!response.ok) {
+                    const errDetail = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errDetail}`);
+                }
+
+                hasVoted = true;
+                selectedOptionId = id;
+                localStorage.setItem('user_voted_poll_1', 'true');
+                localStorage.setItem('user_choice_poll_1', id);
+                isSubmitting = false;
+
+                await loadPollData();
+            } catch (err) {
+                console.error('Gagal submit vote:', err);
                 isSubmitting = false;
                 document.getElementById('status-msg').innerText = "Gagal mengirim suara, coba lagi.";
                 renderPoll();
-                return;
             }
-
-            hasVoted = true;
-            selectedOptionId = id;
-            localStorage.setItem('user_voted_poll_1', 'true');
-            localStorage.setItem('user_choice_poll_1', id);
-            isSubmitting = false;
-
-            await loadPollData();
         }
 
         loadPollData();
