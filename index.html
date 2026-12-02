@@ -254,4 +254,234 @@
         }
 
         async function loadPollData() {
-            try
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+            document.getElementById('poll-options').innerHTML = `
+                <div class="text-sm text-slate-400 py-6 text-center flex items-center justify-center gap-2">
+                    <span class="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></span>
+                    <span>Mengambil data polling...</span>
+                </div>
+            `;
+
+            try {
+                const response = await fetch(
+                    `${SUPABASE_URL}/rest/v1/poll_options?select=id,option_text,votes,sort_order&order=sort_order.asc`,
+                    {
+                        method: 'GET',
+                        signal: controller.signal,
+                        headers: {
+                            'apikey': SUPABASE_KEY,
+                            'Authorization': `Bearer ${SUPABASE_KEY}`,
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
+
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    const errDetail = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errDetail}`);
+                }
+
+                const data = await response.json();
+                pollData = Array.isArray(data) ? data.map(item => ({
+                    id: item.id,
+                    text: item.option_text,
+                    votes: Number(item.votes) || 0
+                })) : [];
+
+                renderPoll();
+            } catch (err) {
+                clearTimeout(timeoutId);
+                console.error('Detail error Supabase:', err);
+                document.getElementById('total-votes').innerText = '0 Suara masuk';
+                document.getElementById('poll-options').innerHTML = `
+                    <div class="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-4 space-y-2">
+                        <p class="font-semibold">Gagal memuat data polling</p>
+                        <p class="text-xs text-red-600 break-all">${err.name === 'AbortError' ? 'Koneksi terlalu lama (timeout).' : err.message}</p>
+                        <button type="button" onclick="loadPollData()" class="mt-1 inline-flex items-center px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700">
+                            Coba Muat Ulang
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function renderPoll() {
+            syncSectionsUI();
+
+            const container = document.getElementById('poll-options');
+            const actionArea = document.getElementById('action-area');
+            const statusEl = document.getElementById('status-msg');
+            const totalVotes = pollData.reduce((sum, item) => sum + item.votes, 0);
+
+            document.getElementById('total-votes').innerText = `${totalVotes.toLocaleString('id-ID')} Suara masuk`;
+            container.innerHTML = '';
+
+            pollData.forEach(option => {
+                if (isEditing) {
+                    const isDraftSelected = draftOptionId === option.id;
+                    container.innerHTML += `
+                        <button type="button" onclick="selectDraftOption(${option.id})" ${isSubmitting ? 'disabled' : ''}
+                            class="group w-full text-left rounded-xl border transition-all duration-200 p-4 flex items-center justify-between gap-4 disabled:opacity-60 ${
+                                isDraftSelected
+                                    ? 'border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-600/15'
+                                    : 'border-slate-200/90 bg-white/90 hover:border-emerald-400 hover:bg-emerald-50/40'
+                            }">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-5 h-5 rounded-full border-2 transition-colors flex items-center justify-center shrink-0 ${
+                                    isDraftSelected
+                                        ? 'border-emerald-600 bg-emerald-600 text-white text-xs font-bold'
+                                        : 'border-slate-300 group-hover:border-emerald-500'
+                                }">
+                                    ${isDraftSelected ? '✓' : ''}
+                                </span>
+                                <span class="text-sm sm:text-base font-medium leading-snug ${
+                                    isDraftSelected ? 'text-emerald-950 font-semibold' : 'text-slate-700 group-hover:text-emerald-950'
+                                }">
+                                    ${option.text}
+                                </span>
+                            </div>
+                        </button>
+                    `;
+                } else {
+                    const percentage = totalVotes === 0 ? 0 : Math.round((option.votes / totalVotes) * 100);
+                    const isSelected = committedOptionId === option.id;
+                    container.innerHTML += `
+                        <div class="relative rounded-xl border transition-all duration-200 p-4 overflow-hidden ${
+                            isSelected
+                                ? 'border-emerald-600 bg-emerald-50/60 ring-2 ring-emerald-600/15'
+                                : 'border-slate-200/90 bg-white/90'
+                        }">
+                            <div class="pointer-events-none absolute inset-y-0 left-0 ${
+                                isSelected ? 'bg-emerald-500/15' : 'bg-slate-200/50'
+                            } bar-transition z-0" style="width: ${percentage}%"></div>
+                            <div class="relative z-10 flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
+                                        isSelected
+                                            ? 'border-emerald-600 bg-emerald-600 text-white'
+                                            : 'border-slate-300 bg-white text-transparent'
+                                    }">
+                                        ${isSelected ? '✓' : ''}
+                                    </span>
+                                    <span class="text-sm sm:text-base font-medium leading-snug ${
+                                        isSelected ? 'text-emerald-950 font-semibold' : 'text-slate-700'
+                                    }">
+                                        ${option.text}
+                                    </span>
+                                </div>
+                                <div class="shrink-0 text-right tabular-nums">
+                                    <span class="text-sm font-bold ${isSelected ? 'text-emerald-700' : 'text-slate-700'}">
+                                        ${percentage}%
+                                    </span>
+                                    <span class="block text-xs text-slate-400">
+                                        (${option.votes.toLocaleString('id-ID')})
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            if (isEditing) {
+                actionArea.innerHTML = `
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        ${hasVoted ? `
+                            <button type="button" onclick="cancelEditVote()" ${isSubmitting ? 'disabled' : ''}
+                                class="w-full sm:w-auto px-4 py-3 rounded-xl border border-slate-300 bg-white/80 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50">
+                                Batal
+                            </button>
+                        ` : ''}
+                        <button type="button" onclick="submitVote()" ${isSubmitting ? 'disabled' : ''}
+                            class="w-full flex-1 py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
+                            ${isSubmitting ? 'Mengirim suara...' : (hasVoted ? 'Simpan Perubahan Suara' : 'Kirim Suara')}
+                        </button>
+                    </div>
+                `;
+                if (!isSubmitting) {
+                    statusEl.className = 'text-slate-500';
+                    statusEl.innerText = draftOptionId ? 'Siap dikirim' : 'Pilih salah satu opsi di atas';
+                }
+            } else {
+                actionArea.innerHTML = `
+                    <button type="button" onclick="startEditVote()"
+                        class="w-full py-2.5 px-4 rounded-xl border border-emerald-300 bg-white/85 hover:border-emerald-500 hover:bg-emerald-50/70 text-sm font-semibold text-emerald-900 hover:text-emerald-800 transition-colors">
+                        Ubah Pilihan Saya
+                    </button>
+                `;
+                statusEl.className = 'text-emerald-700 font-medium';
+                statusEl.innerText = 'Terima kasih, suara Anda telah tercatat.';
+            }
+        }
+
+        async function submitVote() {
+            if (!isEditing || isSubmitting) return;
+
+            const validated = getValidatedForm();
+            if (!validated) return;
+
+            isSubmitting = true;
+            const statusEl = document.getElementById('status-msg');
+            statusEl.className = 'text-emerald-700 font-medium';
+            statusEl.innerText = 'Menyimpan suara ke database...';
+            renderPoll();
+
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_poll_vote`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        opt_id: validated.optionId,
+                        resp_age: validated.demographics.age,
+                        resp_gender: validated.demographics.gender,
+                        resp_education: validated.demographics.education,
+                        existing_response_id: responseId
+                    })
+                });
+
+                if (!response.ok) {
+                    const errDetail = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errDetail}`);
+                }
+
+                const returnedId = await response.json();
+                if (returnedId) {
+                    responseId = Number(returnedId);
+                    localStorage.setItem(STORAGE_KEYS.responseId, responseId);
+                }
+
+                hasVoted = true;
+                isEditing = false;
+                committedOptionId = validated.optionId;
+                draftOptionId = validated.optionId;
+                savedDemographics = validated.demographics;
+
+                localStorage.setItem(STORAGE_KEYS.voted, 'true');
+                localStorage.setItem(STORAGE_KEYS.choice, committedOptionId);
+                localStorage.setItem(STORAGE_KEYS.demo, JSON.stringify(savedDemographics));
+                isSubmitting = false;
+
+                await loadPollData();
+            } catch (err) {
+                console.error('Gagal submit vote:', err);
+                isSubmitting = false;
+                showError('Gagal menyimpan suara ke database, silakan coba lagi.');
+                statusEl.className = 'text-red-600 font-medium';
+                statusEl.innerText = 'Terjadi kesalahan saat mengirim.';
+                renderPoll();
+            }
+        }
+
+        prefillDemographicsForm();
+        loadPollData();
+    </script>
+</body>
+</html>
