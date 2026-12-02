@@ -59,6 +59,7 @@
                         min="10"
                         max="100"
                         placeholder="Contoh: 25"
+                        oninput="renderActionAreaOnly()"
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 tabular-nums"
                     />
                 </div>
@@ -69,6 +70,7 @@
                     </label>
                     <select
                         id="resp-gender"
+                        onchange="renderActionAreaOnly()"
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                     >
                         <option value="">Pilih...</option>
@@ -83,6 +85,7 @@
                     </label>
                     <select
                         id="resp-education"
+                        onchange="renderActionAreaOnly()"
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                     >
                         <option value="">Pilih...</option>
@@ -152,6 +155,23 @@
             document.getElementById('resp-age').value = savedDemographics.age || '';
             document.getElementById('resp-gender').value = savedDemographics.gender || '';
             document.getElementById('resp-education').value = savedDemographics.education || '';
+        }
+
+        function hasDraftInput() {
+            const ageVal = document.getElementById('resp-age').value.trim();
+            const genderVal = document.getElementById('resp-gender').value.trim();
+            const eduVal = document.getElementById('resp-education').value.trim();
+            return Boolean(ageVal || genderVal || eduVal || draftOptionId);
+        }
+
+        function resetDraftForm() {
+            if (hasVoted || isSubmitting) return;
+            document.getElementById('resp-age').value = '';
+            document.getElementById('resp-gender').value = '';
+            document.getElementById('resp-education').value = '';
+            draftOptionId = null;
+            showError('');
+            renderPoll();
         }
 
         function showError(msg) {
@@ -309,12 +329,51 @@
             }
         }
 
+        function renderActionAreaOnly() {
+            const actionArea = document.getElementById('action-area');
+            const statusEl = document.getElementById('status-msg');
+
+            if (isEditing) {
+                const canResetDraft = !hasVoted && hasDraftInput() && !isSubmitting;
+                actionArea.innerHTML = `
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        ${hasVoted ? `
+                            <button type="button" onclick="cancelEditVote()" ${isSubmitting ? 'disabled' : ''}
+                                class="w-full sm:w-auto px-4 py-3 rounded-xl border border-slate-300 bg-white/90 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50">
+                                Batal
+                            </button>
+                        ` : `
+                            <button type="button" onclick="resetDraftForm()" ${canResetDraft ? '' : 'disabled'}
+                                class="w-full sm:w-auto px-4 py-3 rounded-xl border border-slate-300 bg-white/90 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                                Reset
+                            </button>
+                        `}
+                        <button type="button" onclick="submitVote()" ${isSubmitting ? 'disabled' : ''}
+                            class="btn-indigo-gradient w-full flex-1 py-3 px-5 rounded-xl text-white text-sm font-semibold shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed">
+                            ${isSubmitting ? 'Mengirim suara...' : (hasVoted ? 'Simpan Perubahan Suara' : 'Kirim Suara')}
+                        </button>
+                    </div>
+                `;
+                if (!isSubmitting) {
+                    statusEl.className = 'text-slate-500';
+                    statusEl.innerText = draftOptionId ? 'Siap dikirim' : 'Pilih salah satu opsi di atas';
+                }
+            } else {
+                actionArea.innerHTML = `
+                    <button type="button" onclick="startEditVote()"
+                        class="w-full py-2.5 px-4 rounded-xl border border-indigo-200 bg-white/90 hover:border-indigo-400 hover:bg-indigo-50/70 text-sm font-semibold text-indigo-950 hover:text-indigo-800 transition-colors">
+                        Ubah Pilihan Saya
+                    </button>
+                `;
+                statusEl.className = 'text-indigo-700 font-medium';
+                statusEl.innerText = 'Terima kasih, suara Anda telah tercatat.';
+            }
+        }
+
         function renderPoll() {
             syncSectionsUI();
 
             const container = document.getElementById('poll-options');
-            const actionArea = document.getElementById('action-area');
-            const statusEl = document.getElementById('status-msg');
             const totalVotes = pollData.reduce((sum, item) => sum + item.votes, 0);
 
             document.getElementById('total-votes').innerText = `${totalVotes.toLocaleString('id-ID')} Suara masuk`;
@@ -387,35 +446,7 @@
                 }
             });
 
-            if (isEditing) {
-                actionArea.innerHTML = `
-                    <div class="flex flex-col sm:flex-row gap-2.5">
-                        ${hasVoted ? `
-                            <button type="button" onclick="cancelEditVote()" ${isSubmitting ? 'disabled' : ''}
-                                class="w-full sm:w-auto px-4 py-3 rounded-xl border border-slate-300 bg-white/90 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50">
-                                Batal
-                            </button>
-                        ` : ''}
-                        <button type="button" onclick="submitVote()" ${isSubmitting ? 'disabled' : ''}
-                            class="btn-indigo-gradient w-full flex-1 py-3 px-5 rounded-xl text-white text-sm font-semibold shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed">
-                            ${isSubmitting ? 'Mengirim suara...' : (hasVoted ? 'Simpan Perubahan Suara' : 'Kirim Suara')}
-                        </button>
-                    </div>
-                `;
-                if (!isSubmitting) {
-                    statusEl.className = 'text-slate-500';
-                    statusEl.innerText = draftOptionId ? 'Siap dikirim' : 'Pilih salah satu opsi di atas';
-                }
-            } else {
-                actionArea.innerHTML = `
-                    <button type="button" onclick="startEditVote()"
-                        class="w-full py-2.5 px-4 rounded-xl border border-indigo-200 bg-white/90 hover:border-indigo-400 hover:bg-indigo-50/70 text-sm font-semibold text-indigo-950 hover:text-indigo-800 transition-colors">
-                        Ubah Pilihan Saya
-                    </button>
-                `;
-                statusEl.className = 'text-indigo-700 font-medium';
-                statusEl.innerText = 'Terima kasih, suara Anda telah tercatat.';
-            }
+            renderActionAreaOnly();
         }
 
         async function submitVote() {
