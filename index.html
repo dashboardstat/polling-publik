@@ -8,44 +8,44 @@
     <style>
         .bar-transition { transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
         .tabular-nums { font-variant-numeric: tabular-nums; }
-        .card-green-gradient {
-            background: linear-gradient(155deg, #ecfdf5 0%, #f0fdf4 42%, #ffffff 100%);
+        .card-dark-green-gradient {
+            background: linear-gradient(155deg, #064e3b 0%, #065f46 48%, #022c22 100%);
         }
     </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-slate-100 via-emerald-50/40 to-slate-200 flex items-center justify-center p-4 font-sans antialiased text-slate-800">
+<body class="min-h-screen bg-gradient-to-br from-slate-200 via-emerald-950/15 to-slate-300 flex items-center justify-center p-4 font-sans antialiased text-white">
 
-    <main class="card-green-gradient w-full max-w-xl rounded-2xl border border-emerald-200/80 shadow-[0_14px_38px_-12px_rgba(16,185,129,0.16)] p-6 sm:p-8">
+    <main class="card-dark-green-gradient w-full max-w-xl rounded-2xl border border-emerald-700/70 shadow-[0_18px_45px_-12px_rgba(6,78,59,0.45)] p-6 sm:p-8">
         <!-- Header Kategori & Total Suara -->
         <div class="flex items-center justify-between gap-3 mb-5">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100/80 text-emerald-800 border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/70 text-emerald-200 border border-emerald-600/50">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 Kebijakan Publik
             </span>
-            <span class="text-xs font-medium text-slate-500 tabular-nums" id="total-votes">Memuat suara...</span>
+            <span class="text-xs font-medium text-emerald-200/80 tabular-nums" id="total-votes">Memuat suara...</span>
         </div>
 
         <!-- Pertanyaan Polling -->
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mb-1.5 leading-snug">
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white mb-1.5 leading-snug">
             Bagaimana pendapatmu tentang kinerja Gubernur Bengkulu Helmi Hasan selama 2 tahun terakhir?
         </h1>
-        <p class="text-sm text-slate-500 mb-6" id="poll-subtitle">
+        <p class="text-sm text-emerald-100/80 mb-6" id="poll-subtitle">
             Lengkapi data singkat di bawah ini, pilih salah satu opsi, lalu tekan tombol kirim.
         </p>
 
         <!-- Blok Profil Responden (Muncul saat mengisi / mengubah pilihan) -->
-        <section id="demographics-box" class="mb-6 rounded-xl bg-white/85 backdrop-blur-sm border border-emerald-200/70 p-4">
+        <section id="demographics-box" class="mb-6 rounded-xl bg-emerald-950/55 backdrop-blur-sm border border-emerald-700/60 p-4">
             <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-900">
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-200">
                     Profil Responden
                 </span>
-                <span class="text-[11px] text-slate-400">Wajib diisi sebelum mengirim</span>
+                <span class="text-[11px] text-emerald-300/70">Wajib diisi sebelum mengirim</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <!-- Umur -->
                 <div>
-                    <label for="resp-age" class="block text-xs font-medium text-slate-700 mb-1">
+                    <label for="resp-age" class="block text-xs font-medium text-emerald-100 mb-1">
                         Umur (tahun)
                     </label>
                     <input
@@ -54,68 +54,68 @@
                         min="10"
                         max="100"
                         placeholder="Contoh: 25"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 tabular-nums"
+                        class="w-full rounded-lg border border-emerald-700/80 bg-emerald-950/80 px-3 py-2 text-sm text-white placeholder:text-emerald-300/45 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/25 tabular-nums"
                     />
                 </div>
 
                 <!-- Jenis Kelamin -->
                 <div>
-                    <label for="resp-gender" class="block text-xs font-medium text-slate-700 mb-1">
+                    <label for="resp-gender" class="block text-xs font-medium text-emerald-100 mb-1">
                         Jenis Kelamin
                     </label>
                     <select
                         id="resp-gender"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                        class="w-full rounded-lg border border-emerald-700/80 bg-emerald-950/80 px-3 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/25"
                     >
-                        <option value="">Pilih...</option>
-                        <option value="Laki-laki">Laki-laki</option>
-                        <option value="Perempuan">Perempuan</option>
+                        <option value="" class="bg-emerald-950 text-white">Pilih...</option>
+                        <option value="Laki-laki" class="bg-emerald-950 text-white">Laki-laki</option>
+                        <option value="Perempuan" class="bg-emerald-950 text-white">Perempuan</option>
                     </select>
                 </div>
 
                 <!-- Pendidikan -->
                 <div>
-                    <label for="resp-education" class="block text-xs font-medium text-slate-700 mb-1">
+                    <label for="resp-education" class="block text-xs font-medium text-emerald-100 mb-1">
                         Pendidikan
                     </label>
                     <select
                         id="resp-education"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                        class="w-full rounded-lg border border-emerald-700/80 bg-emerald-950/80 px-3 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/25"
                     >
-                        <option value="">Pilih...</option>
-                        <option value="SD/Sederajat">SD/Sederajat</option>
-                        <option value="SMP/Sederajat">SMP/Sederajat</option>
-                        <option value="SMA/SMK/Sederajat">SMA/SMK/Sederajat</option>
-                        <option value="Diploma (D1–D3)">Diploma (D1–D3)</option>
-                        <option value="Sarjana (S1/D4)">Sarjana (S1/D4)</option>
-                        <option value="Pascasarjana (S2/S3)">Pascasarjana (S2/S3)</option>
+                        <option value="" class="bg-emerald-950 text-white">Pilih...</option>
+                        <option value="SD/Sederajat" class="bg-emerald-950 text-white">SD/Sederajat</option>
+                        <option value="SMP/Sederajat" class="bg-emerald-950 text-white">SMP/Sederajat</option>
+                        <option value="SMA/SMK/Sederajat" class="bg-emerald-950 text-white">SMA/SMK/Sederajat</option>
+                        <option value="Diploma (D1–D3)" class="bg-emerald-950 text-white">Diploma (D1–D3)</option>
+                        <option value="Sarjana (S1/D4)" class="bg-emerald-950 text-white">Sarjana (S1/D4)</option>
+                        <option value="Pascasarjana (S2/S3)" class="bg-emerald-950 text-white">Pascasarjana (S2/S3)</option>
                     </select>
                 </div>
             </div>
         </section>
 
         <!-- Ringkasan Profil Responden (Muncul setelah suara terkirim) -->
-        <div id="demographics-summary" class="hidden mb-5 rounded-xl bg-emerald-50/80 border border-emerald-200/80 px-4 py-2.5 text-xs text-emerald-950 flex flex-wrap items-center gap-x-3 gap-y-1"></div>
+        <div id="demographics-summary" class="hidden mb-5 rounded-xl bg-emerald-950/60 border border-emerald-600/50 px-4 py-2.5 text-xs text-emerald-100 flex flex-wrap items-center gap-x-3 gap-y-1"></div>
 
         <!-- Container Opsi Polling -->
         <div id="poll-options" class="space-y-3" role="radiogroup">
-            <div class="text-sm text-slate-400 py-6 text-center flex items-center justify-center gap-2">
-                <span class="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></span>
+            <div class="text-sm text-emerald-200/80 py-6 text-center flex items-center justify-center gap-2">
+                <span class="w-4 h-4 border-2 border-emerald-300 border-t-transparent rounded-full animate-spin"></span>
                 <span>Mengambil data polling...</span>
             </div>
         </div>
 
         <!-- Pesan Validasi / Error -->
-        <p id="form-error" class="hidden mt-3 text-xs font-medium text-red-600"></p>
+        <p id="form-error" class="hidden mt-3 text-xs font-medium text-rose-300"></p>
 
         <!-- Tombol Aksi (Kirim / Batal Ubah / Ubah Pilihan) -->
         <div id="action-area" class="mt-5"></div>
 
         <!-- Footer Info -->
-        <div class="mt-6 pt-4 border-t border-emerald-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-            <span id="status-msg" class="text-slate-500">Belum memilih</span>
-            <span class="inline-flex items-center gap-1.5 text-emerald-600 font-medium">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <div class="mt-6 pt-4 border-t border-emerald-700/60 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-200/75">
+            <span id="status-msg" class="text-emerald-200/80">Belum memilih</span>
+            <span class="inline-flex items-center gap-1.5 text-emerald-300 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 Terhubung ke database
             </span>
         </div>
@@ -203,285 +203,4 @@
 
         function syncSectionsUI() {
             const demoBox = document.getElementById('demographics-box');
-            const summaryEl = document.getElementById('demographics-summary');
-            const subtitleEl = document.getElementById('poll-subtitle');
-
-            if (isEditing) {
-                demoBox.classList.remove('hidden');
-                summaryEl.classList.add('hidden');
-                subtitleEl.textContent = hasVoted
-                    ? 'Perbarui data profil atau pilihan opsi Anda di bawah ini, lalu tekan Simpan Perubahan.'
-                    : 'Lengkapi data singkat di bawah ini, pilih salah satu opsi, lalu tekan tombol kirim.';
-            } else {
-                demoBox.classList.add('hidden');
-                subtitleEl.textContent = 'Berikut hasil suara sementara saat ini.';
-                if (savedDemographics) {
-                    summaryEl.classList.remove('hidden');
-                    summaryEl.innerHTML = `
-                        <span class="font-semibold">Responden:</span>
-                        <span>${savedDemographics.age} tahun</span>
-                        <span>•</span>
-                        <span>${savedDemographics.gender}</span>
-                        <span>•</span>
-                        <span>${savedDemographics.education}</span>
-                    `;
-                }
-            }
-        }
-
-        function selectDraftOption(id) {
-            if (!isEditing || isSubmitting) return;
-            draftOptionId = id;
-            showError('');
-            renderPoll();
-        }
-
-        function startEditVote() {
-            if (isSubmitting) return;
-            isEditing = true;
-            draftOptionId = committedOptionId;
-            prefillDemographicsForm();
-            showError('');
-            renderPoll();
-        }
-
-        function cancelEditVote() {
-            if (isSubmitting) return;
-            isEditing = false;
-            draftOptionId = committedOptionId;
-            showError('');
-            renderPoll();
-        }
-
-        async function loadPollData() {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 8000);
-
-            document.getElementById('poll-options').innerHTML = `
-                <div class="text-sm text-slate-400 py-6 text-center flex items-center justify-center gap-2">
-                    <span class="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></span>
-                    <span>Mengambil data polling...</span>
-                </div>
-            `;
-
-            try {
-                const response = await fetch(
-                    `${SUPABASE_URL}/rest/v1/poll_options?select=id,option_text,votes,sort_order&order=sort_order.asc`,
-                    {
-                        method: 'GET',
-                        signal: controller.signal,
-                        headers: {
-                            'apikey': SUPABASE_KEY,
-                            'Authorization': `Bearer ${SUPABASE_KEY}`,
-                            'Content-Type': 'application/json'
-                        }
-                    }
-                );
-
-                clearTimeout(timeoutId);
-
-                if (!response.ok) {
-                    const errDetail = await response.text();
-                    throw new Error(`HTTP ${response.status}: ${errDetail}`);
-                }
-
-                const data = await response.json();
-                pollData = Array.isArray(data) ? data.map(item => ({
-                    id: item.id,
-                    text: item.option_text,
-                    votes: Number(item.votes) || 0
-                })) : [];
-
-                renderPoll();
-            } catch (err) {
-                clearTimeout(timeoutId);
-                console.error('Detail error Supabase:', err);
-                document.getElementById('total-votes').innerText = '0 Suara masuk';
-                document.getElementById('poll-options').innerHTML = `
-                    <div class="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-4 space-y-2">
-                        <p class="font-semibold">Gagal memuat data polling</p>
-                        <p class="text-xs text-red-600 break-all">${err.name === 'AbortError' ? 'Koneksi terlalu lama (timeout).' : err.message}</p>
-                        <button type="button" onclick="loadPollData()" class="mt-1 inline-flex items-center px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700">
-                            Coba Muat Ulang
-                        </button>
-                    </div>
-                `;
-            }
-        }
-
-        function renderPoll() {
-            syncSectionsUI();
-
-            const container = document.getElementById('poll-options');
-            const actionArea = document.getElementById('action-area');
-            const statusEl = document.getElementById('status-msg');
-            const totalVotes = pollData.reduce((sum, item) => sum + item.votes, 0);
-
-            document.getElementById('total-votes').innerText = `${totalVotes.toLocaleString('id-ID')} Suara masuk`;
-            container.innerHTML = '';
-
-            pollData.forEach(option => {
-                if (isEditing) {
-                    const isDraftSelected = draftOptionId === option.id;
-                    container.innerHTML += `
-                        <button type="button" onclick="selectDraftOption(${option.id})" ${isSubmitting ? 'disabled' : ''}
-                            class="group w-full text-left rounded-xl border transition-all duration-200 p-4 flex items-center justify-between gap-4 disabled:opacity-60 ${
-                                isDraftSelected
-                                    ? 'border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-600/15'
-                                    : 'border-slate-200/90 bg-white/90 hover:border-emerald-400 hover:bg-emerald-50/40'
-                            }">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-5 h-5 rounded-full border-2 transition-colors flex items-center justify-center shrink-0 ${
-                                    isDraftSelected
-                                        ? 'border-emerald-600 bg-emerald-600 text-white text-xs font-bold'
-                                        : 'border-slate-300 group-hover:border-emerald-500'
-                                }">
-                                    ${isDraftSelected ? '✓' : ''}
-                                </span>
-                                <span class="text-sm sm:text-base font-medium leading-snug ${
-                                    isDraftSelected ? 'text-emerald-950 font-semibold' : 'text-slate-700 group-hover:text-emerald-950'
-                                }">
-                                    ${option.text}
-                                </span>
-                            </div>
-                        </button>
-                    `;
-                } else {
-                    const percentage = totalVotes === 0 ? 0 : Math.round((option.votes / totalVotes) * 100);
-                    const isSelected = committedOptionId === option.id;
-                    container.innerHTML += `
-                        <div class="relative rounded-xl border transition-all duration-200 p-4 overflow-hidden ${
-                            isSelected
-                                ? 'border-emerald-600 bg-emerald-50/60 ring-2 ring-emerald-600/15'
-                                : 'border-slate-200/90 bg-white/90'
-                        }">
-                            <div class="pointer-events-none absolute inset-y-0 left-0 ${
-                                isSelected ? 'bg-emerald-500/15' : 'bg-slate-200/50'
-                            } bar-transition z-0" style="width: ${percentage}%"></div>
-                            <div class="relative z-10 flex items-center justify-between gap-4">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
-                                        isSelected
-                                            ? 'border-emerald-600 bg-emerald-600 text-white'
-                                            : 'border-slate-300 bg-white text-transparent'
-                                    }">
-                                        ${isSelected ? '✓' : ''}
-                                    </span>
-                                    <span class="text-sm sm:text-base font-medium leading-snug ${
-                                        isSelected ? 'text-emerald-950 font-semibold' : 'text-slate-700'
-                                    }">
-                                        ${option.text}
-                                    </span>
-                                </div>
-                                <div class="shrink-0 text-right tabular-nums">
-                                    <span class="text-sm font-bold ${isSelected ? 'text-emerald-700' : 'text-slate-700'}">
-                                        ${percentage}%
-                                    </span>
-                                    <span class="block text-xs text-slate-400">
-                                        (${option.votes.toLocaleString('id-ID')})
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }
-            });
-
-            if (isEditing) {
-                actionArea.innerHTML = `
-                    <div class="flex flex-col sm:flex-row gap-2.5">
-                        ${hasVoted ? `
-                            <button type="button" onclick="cancelEditVote()" ${isSubmitting ? 'disabled' : ''}
-                                class="w-full sm:w-auto px-4 py-3 rounded-xl border border-slate-300 bg-white/80 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50">
-                                Batal
-                            </button>
-                        ` : ''}
-                        <button type="button" onclick="submitVote()" ${isSubmitting ? 'disabled' : ''}
-                            class="w-full flex-1 py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
-                            ${isSubmitting ? 'Mengirim suara...' : (hasVoted ? 'Simpan Perubahan Suara' : 'Kirim Suara')}
-                        </button>
-                    </div>
-                `;
-                if (!isSubmitting) {
-                    statusEl.className = 'text-slate-500';
-                    statusEl.innerText = draftOptionId ? 'Siap dikirim' : 'Pilih salah satu opsi di atas';
-                }
-            } else {
-                actionArea.innerHTML = `
-                    <button type="button" onclick="startEditVote()"
-                        class="w-full py-2.5 px-4 rounded-xl border border-emerald-300 bg-white/85 hover:border-emerald-500 hover:bg-emerald-50/70 text-sm font-semibold text-emerald-900 hover:text-emerald-800 transition-colors">
-                        Ubah Pilihan Saya
-                    </button>
-                `;
-                statusEl.className = 'text-emerald-700 font-medium';
-                statusEl.innerText = 'Terima kasih, suara Anda telah tercatat.';
-            }
-        }
-
-        async function submitVote() {
-            if (!isEditing || isSubmitting) return;
-
-            const validated = getValidatedForm();
-            if (!validated) return;
-
-            isSubmitting = true;
-            const statusEl = document.getElementById('status-msg');
-            statusEl.className = 'text-emerald-700 font-medium';
-            statusEl.innerText = 'Menyimpan suara ke database...';
-            renderPoll();
-
-            try {
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_poll_vote`, {
-                    method: 'POST',
-                    headers: {
-                        'apikey': SUPABASE_KEY,
-                        'Authorization': `Bearer ${SUPABASE_KEY}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        opt_id: validated.optionId,
-                        resp_age: validated.demographics.age,
-                        resp_gender: validated.demographics.gender,
-                        resp_education: validated.demographics.education,
-                        existing_response_id: responseId
-                    })
-                });
-
-                if (!response.ok) {
-                    const errDetail = await response.text();
-                    throw new Error(`HTTP ${response.status}: ${errDetail}`);
-                }
-
-                const returnedId = await response.json();
-                if (returnedId) {
-                    responseId = Number(returnedId);
-                    localStorage.setItem(STORAGE_KEYS.responseId, responseId);
-                }
-
-                hasVoted = true;
-                isEditing = false;
-                committedOptionId = validated.optionId;
-                draftOptionId = validated.optionId;
-                savedDemographics = validated.demographics;
-
-                localStorage.setItem(STORAGE_KEYS.voted, 'true');
-                localStorage.setItem(STORAGE_KEYS.choice, committedOptionId);
-                localStorage.setItem(STORAGE_KEYS.demo, JSON.stringify(savedDemographics));
-                isSubmitting = false;
-
-                await loadPollData();
-            } catch (err) {
-                console.error('Gagal submit vote:', err);
-                isSubmitting = false;
-                showError('Gagal menyimpan suara ke database, silakan coba lagi.');
-                statusEl.className = 'text-red-600 font-medium';
-                statusEl.innerText = 'Terjadi kesalahan saat mengirim.';
-                renderPoll();
-            }
-        }
-
-        prefillDemographicsForm();
-        loadPollData();
-    </script>
-</body>
-</html>
+            const summary
