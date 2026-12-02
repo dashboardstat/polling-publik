@@ -26,17 +26,17 @@
         <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mb-1.5 leading-snug">
             Bagaimana pendapatmu tentang kinerja Gubernur Bengkulu Helmi Hasan selama 2 tahun terakhir?
         </h1>
-        <p class="text-sm text-slate-500 mb-6">
-            Lengkapi data singkat di bawah ini, lalu pilih satu opsi untuk melihat hasil suara sementara.
+        <p class="text-sm text-slate-500 mb-6" id="poll-subtitle">
+            Lengkapi data singkat di bawah ini, pilih salah satu opsi, lalu tekan tombol kirim.
         </p>
 
-        <!-- Blok Profil Responden (Muncul sebelum memilih) -->
+        <!-- Blok Profil Responden (Muncul saat mengisi / mengubah pilihan) -->
         <section id="demographics-box" class="mb-6 rounded-xl bg-slate-50/90 border border-slate-200/80 p-4">
             <div class="flex items-center justify-between gap-2 mb-3">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">
                     Profil Responden
                 </span>
-                <span class="text-[11px] text-slate-400">Wajib diisi sebelum memilih</span>
+                <span class="text-[11px] text-slate-400">Wajib diisi sebelum mengirim</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -89,11 +89,9 @@
                     </select>
                 </div>
             </div>
-
-            <p id="demo-error" class="hidden mt-2.5 text-xs font-medium text-red-600"></p>
         </section>
 
-        <!-- Ringkasan Profil Responden (Muncul setelah memilih) -->
+        <!-- Ringkasan Profil Responden (Muncul setelah suara terkirim) -->
         <div id="demographics-summary" class="hidden mb-5 rounded-xl bg-blue-50/50 border border-blue-200/70 px-4 py-2.5 text-xs text-blue-900 flex flex-wrap items-center gap-x-3 gap-y-1"></div>
 
         <!-- Container Opsi Polling -->
@@ -104,12 +102,18 @@
             </div>
         </div>
 
+        <!-- Pesan Validasi / Error -->
+        <p id="form-error" class="hidden mt-3 text-xs font-medium text-red-600"></p>
+
+        <!-- Tombol Aksi (Kirim / Batal Ubah / Ubah Pilihan) -->
+        <div id="action-area" class="mt-5"></div>
+
         <!-- Footer Info -->
         <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <span id="status-msg" class="text-slate-500">Belum memilih</span>
             <span class="inline-flex items-center gap-1.5 text-emerald-600 font-medium">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                Tersimpan otomatis
+                Terhubung ke database
             </span>
         </div>
     </main>
@@ -118,70 +122,133 @@
         const SUPABASE_URL = 'https://glgfuojxrvcxqcxkfkgf.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_0BeD_By8EhimyWv5rIrg8g_mo2GBSxd';
 
+        // Ganti suffix '_poll_2' jika membuat topik polling baru
+        const STORAGE_KEYS = {
+            voted: 'user_voted_poll_2',
+            choice: 'user_choice_poll_2',
+            demo: 'user_demo_poll_2',
+            responseId: 'user_response_id_poll_2'
+        };
+
         let pollData = [];
         let isSubmitting = false;
-        let hasVoted = localStorage.getItem('user_voted_poll_1') === 'true';
-        let selectedOptionId = parseInt(localStorage.getItem('user_choice_poll_1')) || null;
+        let hasVoted = localStorage.getItem(STORAGE_KEYS.voted) === 'true';
+        let isEditing = !hasVoted; // Mode memilih aktif jika belum vote atau sedang mengubah
+        let committedOptionId = parseInt(localStorage.getItem(STORAGE_KEYS.choice)) || null;
+        let draftOptionId = committedOptionId;
+        let responseId = parseInt(localStorage.getItem(STORAGE_KEYS.responseId)) || null;
         let savedDemographics = null;
 
         try {
-            savedDemographics = JSON.parse(localStorage.getItem('user_demo_poll_1')) || null;
+            savedDemographics = JSON.parse(localStorage.getItem(STORAGE_KEYS.demo)) || null;
         } catch (e) {
             savedDemographics = null;
         }
 
-        function getValidatedDemographics() {
+        function prefillDemographicsForm() {
+            if (!savedDemographics) return;
+            document.getElementById('resp-age').value = savedDemographics.age || '';
+            document.getElementById('resp-gender').value = savedDemographics.gender || '';
+            document.getElementById('resp-education').value = savedDemographics.education || '';
+        }
+
+        function showError(msg) {
+            const errorEl = document.getElementById('form-error');
+            if (!msg) {
+                errorEl.classList.add('hidden');
+                errorEl.textContent = '';
+                return;
+            }
+            errorEl.textContent = msg;
+            errorEl.classList.remove('hidden');
+        }
+
+        function getValidatedForm() {
             const ageInput = document.getElementById('resp-age');
             const genderInput = document.getElementById('resp-gender');
             const educationInput = document.getElementById('resp-education');
-            const errorEl = document.getElementById('demo-error');
 
             const age = Number(ageInput.value);
             const gender = genderInput.value.trim();
             const education = educationInput.value.trim();
 
             if (!ageInput.value || Number.isNaN(age) || age < 10 || age > 100) {
-                errorEl.textContent = 'Masukkan umur yang valid (10–100 tahun) terlebih dahulu.';
-                errorEl.classList.remove('hidden');
+                showError('Masukkan umur yang valid (10–100 tahun) terlebih dahulu.');
                 ageInput.focus();
                 return null;
             }
             if (!gender) {
-                errorEl.textContent = 'Silakan pilih jenis kelamin terlebih dahulu.';
-                errorEl.classList.remove('hidden');
+                showError('Silakan pilih jenis kelamin terlebih dahulu.');
                 genderInput.focus();
                 return null;
             }
             if (!education) {
-                errorEl.textContent = 'Silakan pilih tingkat pendidikan terlebih dahulu.';
-                errorEl.classList.remove('hidden');
+                showError('Silakan pilih tingkat pendidikan terlebih dahulu.');
                 educationInput.focus();
                 return null;
             }
+            if (!draftOptionId) {
+                showError('Silakan pilih salah satu opsi jawaban terlebih dahulu.');
+                return null;
+            }
 
-            errorEl.classList.add('hidden');
-            return { age, gender, education };
+            showError('');
+            return {
+                optionId: draftOptionId,
+                demographics: { age, gender, education }
+            };
         }
 
-        function syncDemographicsUI() {
+        function syncSectionsUI() {
             const demoBox = document.getElementById('demographics-box');
             const summaryEl = document.getElementById('demographics-summary');
+            const subtitleEl = document.getElementById('poll-subtitle');
 
-            if (hasVoted && savedDemographics) {
-                demoBox.classList.add('hidden');
-                summaryEl.classList.remove('hidden');
-                summaryEl.innerHTML = `
-                    <span class="font-semibold">Responden:</span>
-                    <span>${savedDemographics.age} tahun</span>
-                    <span>•</span>
-                    <span>${savedDemographics.gender}</span>
-                    <span>•</span>
-                    <span>${savedDemographics.education}</span>
-                `;
-            } else {
+            if (isEditing) {
                 demoBox.classList.remove('hidden');
                 summaryEl.classList.add('hidden');
+                subtitleEl.textContent = hasVoted
+                    ? 'Perbarui data profil atau pilihan opsi Anda di bawah ini, lalu tekan Simpan Perubahan.'
+                    : 'Lengkapi data singkat di bawah ini, pilih salah satu opsi, lalu tekan tombol kirim.';
+            } else {
+                demoBox.classList.add('hidden');
+                subtitleEl.textContent = 'Berikut hasil suara sementara saat ini.';
+                if (savedDemographics) {
+                    summaryEl.classList.remove('hidden');
+                    summaryEl.innerHTML = `
+                        <span class="font-semibold">Responden:</span>
+                        <span>${savedDemographics.age} tahun</span>
+                        <span>•</span>
+                        <span>${savedDemographics.gender}</span>
+                        <span>•</span>
+                        <span>${savedDemographics.education}</span>
+                    `;
+                }
             }
+        }
+
+        function selectDraftOption(id) {
+            if (!isEditing || isSubmitting) return;
+            draftOptionId = id;
+            showError('');
+            renderPoll();
+        }
+
+        function startEditVote() {
+            if (isSubmitting) return;
+            isEditing = true;
+            draftOptionId = committedOptionId;
+            prefillDemographicsForm();
+            showError('');
+            renderPoll();
+        }
+
+        function cancelEditVote() {
+            if (isSubmitting) return;
+            isEditing = false;
+            draftOptionId = committedOptionId;
+            showError('');
+            renderPoll();
         }
 
         async function loadPollData() {
@@ -218,19 +285,45 @@
         }
 
         function renderPoll() {
-            syncDemographicsUI();
+            syncSectionsUI();
 
             const container = document.getElementById('poll-options');
+            const actionArea = document.getElementById('action-area');
+            const statusEl = document.getElementById('status-msg');
             const totalVotes = pollData.reduce((sum, item) => sum + item.votes, 0);
-            document.getElementById('total-votes').innerText = `${totalVotes.toLocaleString('id-ID')} Suara masuk`;
 
+            document.getElementById('total-votes').innerText = `${totalVotes.toLocaleString('id-ID')} Suara masuk`;
             container.innerHTML = '';
 
             pollData.forEach(option => {
-                const percentage = totalVotes === 0 ? 0 : Math.round((option.votes / totalVotes) * 100);
-                const isSelected = selectedOptionId === option.id;
-
-                if (hasVoted) {
+                if (isEditing) {
+                    const isDraftSelected = draftOptionId === option.id;
+                    container.innerHTML += `
+                        <button type="button" onclick="selectDraftOption(${option.id})" ${isSubmitting ? 'disabled' : ''}
+                            class="group w-full text-left rounded-xl border transition-all duration-200 p-4 flex items-center justify-between gap-4 disabled:opacity-60 ${
+                                isDraftSelected
+                                    ? 'border-blue-600 bg-blue-50/50 ring-2 ring-blue-600/15'
+                                    : 'border-slate-200 hover:border-blue-400 hover:bg-slate-50/80'
+                            }">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-5 h-5 rounded-full border-2 transition-colors flex items-center justify-center shrink-0 ${
+                                    isDraftSelected
+                                        ? 'border-blue-600 bg-blue-600 text-white text-xs font-bold'
+                                        : 'border-slate-300 group-hover:border-blue-500'
+                                }">
+                                    ${isDraftSelected ? '✓' : ''}
+                                </span>
+                                <span class="text-sm sm:text-base font-medium leading-snug ${
+                                    isDraftSelected ? 'text-blue-950 font-semibold' : 'text-slate-700 group-hover:text-blue-900'
+                                }">
+                                    ${option.text}
+                                </span>
+                            </div>
+                        </button>
+                    `;
+                } else {
+                    const percentage = totalVotes === 0 ? 0 : Math.round((option.votes / totalVotes) * 100);
+                    const isSelected = committedOptionId === option.id;
                     container.innerHTML += `
                         <div class="relative rounded-xl border transition-all duration-200 p-4 overflow-hidden ${
                             isSelected
@@ -266,38 +359,51 @@
                             </div>
                         </div>
                     `;
-                } else {
-                    container.innerHTML += `
-                        <button type="button" onclick="submitVote(${option.id})" ${isSubmitting ? 'disabled' : ''}
-                            class="group w-full text-left rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 p-4 flex items-center justify-between gap-4">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-5 h-5 rounded-full border-2 border-slate-300 group-hover:border-blue-500 transition-colors flex items-center justify-center shrink-0"></span>
-                                <span class="text-sm sm:text-base font-medium text-slate-700 group-hover:text-blue-900 leading-snug">
-                                    ${option.text}
-                                </span>
-                            </div>
-                        </button>
-                    `;
                 }
             });
 
-            if (hasVoted) {
-                const statusEl = document.getElementById('status-msg');
+            // Render tombol aksi sesuai state
+            if (isEditing) {
+                actionArea.innerHTML = `
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        ${hasVoted ? `
+                            <button type="button" onclick="cancelEditVote()" ${isSubmitting ? 'disabled' : ''}
+                                class="w-full sm:w-auto px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50">
+                                Batal
+                            </button>
+                        ` : ''}
+                        <button type="button" onclick="submitVote()" ${isSubmitting ? 'disabled' : ''}
+                            class="w-full flex-1 py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-semibold shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
+                            ${isSubmitting ? 'Mengirim suara...' : (hasVoted ? 'Simpan Perubahan Suara' : 'Kirim Suara')}
+                        </button>
+                    </div>
+                `;
+                if (!isSubmitting) {
+                    statusEl.className = 'text-slate-500';
+                    statusEl.innerText = draftOptionId ? 'Siap dikirim' : 'Pilih salah satu opsi di atas';
+                }
+            } else {
+                actionArea.innerHTML = `
+                    <button type="button" onclick="startEditVote()"
+                        class="w-full py-2.5 px-4 rounded-xl border border-slate-300 hover:border-blue-500 hover:bg-blue-50/40 text-sm font-semibold text-slate-700 hover:text-blue-700 transition-colors">
+                        Ubah Pilihan Saya
+                    </button>
+                `;
                 statusEl.className = 'text-emerald-700 font-medium';
                 statusEl.innerText = 'Terima kasih, suara Anda telah tercatat.';
             }
         }
 
-        async function submitVote(id) {
-            if (hasVoted || isSubmitting) return;
+        async function submitVote() {
+            if (!isEditing || isSubmitting) return;
 
-            const demographics = getValidatedDemographics();
-            if (!demographics) return;
+            const validated = getValidatedForm();
+            if (!validated) return;
 
             isSubmitting = true;
             const statusEl = document.getElementById('status-msg');
             statusEl.className = 'text-blue-600 font-medium';
-            statusEl.innerText = 'Mengirim suara...';
+            statusEl.innerText = 'Menyimpan suara ke database...';
             renderPoll();
 
             try {
@@ -308,10 +414,11 @@
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
-                        opt_id: id,
-                        resp_age: demographics.age,
-                        resp_gender: demographics.gender,
-                        resp_education: demographics.education
+                        opt_id: validated.optionId,
+                        resp_age: validated.demographics.age,
+                        resp_gender: validated.demographics.gender,
+                        resp_education: validated.demographics.education,
+                        existing_response_id: responseId
                     })
                 });
 
@@ -320,24 +427,35 @@
                     throw new Error(`HTTP ${response.status}: ${errDetail}`);
                 }
 
+                const returnedId = await response.json();
+                if (returnedId) {
+                    responseId = Number(returnedId);
+                    localStorage.setItem(STORAGE_KEYS.responseId, responseId);
+                }
+
                 hasVoted = true;
-                selectedOptionId = id;
-                savedDemographics = demographics;
-                localStorage.setItem('user_voted_poll_1', 'true');
-                localStorage.setItem('user_choice_poll_1', id);
-                localStorage.setItem('user_demo_poll_1', JSON.stringify(demographics));
+                isEditing = false;
+                committedOptionId = validated.optionId;
+                draftOptionId = validated.optionId;
+                savedDemographics = validated.demographics;
+
+                localStorage.setItem(STORAGE_KEYS.voted, 'true');
+                localStorage.setItem(STORAGE_KEYS.choice, committedOptionId);
+                localStorage.setItem(STORAGE_KEYS.demo, JSON.stringify(savedDemographics));
                 isSubmitting = false;
 
                 await loadPollData();
             } catch (err) {
                 console.error('Gagal submit vote:', err);
                 isSubmitting = false;
+                showError('Gagal menyimpan suara ke database, silakan coba lagi.');
                 statusEl.className = 'text-red-600 font-medium';
-                statusEl.innerText = 'Gagal mengirim suara, coba lagi.';
+                statusEl.innerText = 'Terjadi kesalahan saat mengirim.';
                 renderPoll();
             }
         }
 
+        prefillDemographicsForm();
         loadPollData();
     </script>
 </body>
