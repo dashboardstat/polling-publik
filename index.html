@@ -7,21 +7,23 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         .bar-transition { transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
     </style>
 </head>
-<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4 font-sans text-slate-800">
+<body class="min-h-screen bg-gradient-to-br from-slate-100 via-blue-50/50 to-slate-200 flex items-center justify-center p-4 font-sans antialiased text-slate-800">
 
-    <div class="bg-white max-w-lg w-full rounded-2xl shadow-lg p-6 md:p-8 border border-slate-200">
+    <main class="w-full max-w-xl bg-white/95 backdrop-blur rounded-2xl border border-slate-200/80 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.12)] p-6 sm:p-8">
         <!-- Header Kategori & Total Suara -->
-        <div class="flex items-center justify-between mb-4">
-            <span class="bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full">
+        <div class="flex items-center justify-between gap-3 mb-5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
                 Kebijakan Publik
             </span>
-            <span class="text-xs text-slate-400" id="total-votes">Memuat suara...</span>
+            <span class="text-xs font-medium text-slate-500 tabular-nums" id="total-votes">Memuat suara...</span>
         </div>
 
         <!-- Pertanyaan Polling -->
-        <h1 class="text-xl md:text-2xl font-bold mb-2 leading-snug">
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mb-1.5 leading-snug">
             Apakah aku ganteng?
         </h1>
         <p class="text-sm text-slate-500 mb-6">
@@ -29,16 +31,22 @@
         </p>
 
         <!-- Container Opsi Polling -->
-        <div id="poll-options" class="space-y-3">
-            <div class="text-sm text-slate-400 py-4 text-center">Mengambil data polling...</div>
+        <div id="poll-options" class="space-y-3" role="radiogroup">
+            <div class="text-sm text-slate-400 py-6 text-center flex items-center justify-center gap-2">
+                <span class="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></span>
+                <span>Mengambil data polling...</span>
+            </div>
         </div>
 
         <!-- Footer Info -->
-        <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center text-xs text-slate-400">
-            <span id="status-msg">Belum memilih</span>
-            <span>Tersimpan otomatis</span>
+        <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <span id="status-msg" class="text-slate-500">Belum memilih</span>
+            <span class="inline-flex items-center gap-1.5 text-emerald-600 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Tersimpan otomatis
+            </span>
         </div>
-    </div>
+    </main>
 
     <script>
         const SUPABASE_URL = 'https://glgfuojxrvcxqcxkfkgf.supabase.co';
@@ -78,7 +86,7 @@
             } catch (err) {
                 console.error('Detail error Supabase:', err);
                 document.getElementById('poll-options').innerHTML =
-                    `<div class="text-sm text-red-500 py-3">Gagal memuat data polling (${err.message}).</div>`;
+                    `<div class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-4">Gagal memuat data polling (${err.message}).</div>`;
             }
         }
 
@@ -95,38 +103,68 @@
 
                 if (hasVoted) {
                     container.innerHTML += `
-                        <div class="relative border ${isSelected ? 'border-blue-500 bg-blue-50/30' : 'border-slate-200'} rounded-xl p-3.5 overflow-hidden">
-                            <div class="absolute top-0 left-0 bottom-0 ${isSelected ? 'bg-blue-100' : 'bg-slate-100'} bar-transition z-0" style="width: ${percentage}%"></div>
-                            <div class="relative z-10 flex justify-between items-center gap-3">
-                                <span class="font-medium text-sm ${isSelected ? 'text-blue-800 font-semibold' : 'text-slate-700'}">
-                                    ${option.text} ${isSelected ? '✓' : ''}
-                                </span>
-                                <span class="font-bold text-sm ${isSelected ? 'text-blue-700' : 'text-slate-600'} shrink-0">
-                                    ${percentage}% (${option.votes.toLocaleString('id-ID')})
-                                </span>
+                        <div class="relative rounded-xl border transition-all duration-200 p-4 overflow-hidden ${
+                            isSelected
+                                ? 'border-blue-600 bg-blue-50/40 ring-2 ring-blue-600/15'
+                                : 'border-slate-200 bg-white'
+                        }">
+                            <div class="pointer-events-none absolute inset-y-0 left-0 ${
+                                isSelected ? 'bg-blue-500/15' : 'bg-slate-200/50'
+                            } bar-transition z-0" style="width: ${percentage}%"></div>
+                            <div class="relative z-10 flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
+                                        isSelected
+                                            ? 'border-blue-600 bg-blue-600 text-white'
+                                            : 'border-slate-300 bg-white text-transparent'
+                                    }">
+                                        ${isSelected ? '✓' : ''}
+                                    </span>
+                                    <span class="text-sm sm:text-base font-medium leading-snug ${
+                                        isSelected ? 'text-blue-950 font-semibold' : 'text-slate-700'
+                                    }">
+                                        ${option.text}
+                                    </span>
+                                </div>
+                                <div class="shrink-0 text-right tabular-nums">
+                                    <span class="text-sm font-bold ${isSelected ? 'text-blue-700' : 'text-slate-700'}">
+                                        ${percentage}%
+                                    </span>
+                                    <span class="block text-xs text-slate-400">
+                                        (${option.votes.toLocaleString('id-ID')})
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     `;
                 } else {
                     container.innerHTML += `
-                        <button onclick="submitVote(${option.id})" ${isSubmitting ? 'disabled' : ''}
-                            class="w-full text-left border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 disabled:opacity-60 rounded-xl p-3.5 transition-all duration-200 flex items-center justify-between group">
-                            <span class="font-medium text-sm text-slate-700 group-hover:text-blue-700">${option.text}</span>
-                            <span class="w-5 h-5 rounded-full border-2 border-slate-300 group-hover:border-blue-500 flex items-center justify-center shrink-0"></span>
+                        <button type="button" onclick="submitVote(${option.id})" ${isSubmitting ? 'disabled' : ''}
+                            class="group w-full text-left rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 p-4 flex items-center justify-between gap-4">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-5 h-5 rounded-full border-2 border-slate-300 group-hover:border-blue-500 transition-colors flex items-center justify-center shrink-0"></span>
+                                <span class="text-sm sm:text-base font-medium text-slate-700 group-hover:text-blue-900 leading-snug">
+                                    ${option.text}
+                                </span>
+                            </div>
                         </button>
                     `;
                 }
             });
 
             if (hasVoted) {
-                document.getElementById('status-msg').innerText = "Terima kasih, suara Anda telah tercatat.";
+                const statusEl = document.getElementById('status-msg');
+                statusEl.className = 'text-emerald-700 font-medium';
+                statusEl.innerText = 'Terima kasih, suara Anda telah tercatat.';
             }
         }
 
         async function submitVote(id) {
             if (hasVoted || isSubmitting) return;
             isSubmitting = true;
-            document.getElementById('status-msg').innerText = "Mengirim suara...";
+            const statusEl = document.getElementById('status-msg');
+            statusEl.className = 'text-blue-600 font-medium';
+            statusEl.innerText = 'Mengirim suara...';
             renderPoll();
 
             try {
@@ -154,7 +192,8 @@
             } catch (err) {
                 console.error('Gagal submit vote:', err);
                 isSubmitting = false;
-                document.getElementById('status-msg').innerText = "Gagal mengirim suara, coba lagi.";
+                statusEl.className = 'text-red-600 font-medium';
+                statusEl.innerText = 'Gagal mengirim suara, coba lagi.';
                 renderPoll();
             }
         }
