@@ -27,8 +27,74 @@
             Apakah aku ganteng?
         </h1>
         <p class="text-sm text-slate-500 mb-6">
-            Pilih satu opsi di bawah ini untuk melihat hasil suara sementara.
+            Lengkapi data singkat di bawah ini, lalu pilih satu opsi untuk melihat hasil suara sementara.
         </p>
+
+        <!-- Blok Profil Responden (Muncul sebelum memilih) -->
+        <section id="demographics-box" class="mb-6 rounded-xl bg-slate-50/90 border border-slate-200/80 p-4">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                    Profil Responden
+                </span>
+                <span class="text-[11px] text-slate-400">Wajib diisi sebelum memilih</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Umur -->
+                <div>
+                    <label for="resp-age" class="block text-xs font-medium text-slate-700 mb-1">
+                        Umur (tahun)
+                    </label>
+                    <input
+                        id="resp-age"
+                        type="number"
+                        min="10"
+                        max="100"
+                        placeholder="Contoh: 25"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 tabular-nums"
+                    />
+                </div>
+
+                <!-- Jenis Kelamin -->
+                <div>
+                    <label for="resp-gender" class="block text-xs font-medium text-slate-700 mb-1">
+                        Jenis Kelamin
+                    </label>
+                    <select
+                        id="resp-gender"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    >
+                        <option value="">Pilih...</option>
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                </div>
+
+                <!-- Pendidikan -->
+                <div>
+                    <label for="resp-education" class="block text-xs font-medium text-slate-700 mb-1">
+                        Pendidikan
+                    </label>
+                    <select
+                        id="resp-education"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    >
+                        <option value="">Pilih...</option>
+                        <option value="SD/Sederajat">SD/Sederajat</option>
+                        <option value="SMP/Sederajat">SMP/Sederajat</option>
+                        <option value="SMA/SMK/Sederajat">SMA/SMK/Sederajat</option>
+                        <option value="Diploma (D1–D3)">Diploma (D1–D3)</option>
+                        <option value="Sarjana (S1/D4)">Sarjana (S1/D4)</option>
+                        <option value="Pascasarjana (S2/S3)">Pascasarjana (S2/S3)</option>
+                    </select>
+                </div>
+            </div>
+
+            <p id="demo-error" class="hidden mt-2.5 text-xs font-medium text-red-600"></p>
+        </section>
+
+        <!-- Ringkasan Profil Responden (Muncul setelah memilih) -->
+        <div id="demographics-summary" class="hidden mb-5 rounded-xl bg-blue-50/50 border border-blue-200/70 px-4 py-2.5 text-xs text-blue-900 flex flex-wrap items-center gap-x-3 gap-y-1"></div>
 
         <!-- Container Opsi Polling -->
         <div id="poll-options" class="space-y-3" role="radiogroup">
@@ -56,6 +122,67 @@
         let isSubmitting = false;
         let hasVoted = localStorage.getItem('user_voted_poll_1') === 'true';
         let selectedOptionId = parseInt(localStorage.getItem('user_choice_poll_1')) || null;
+        let savedDemographics = null;
+
+        try {
+            savedDemographics = JSON.parse(localStorage.getItem('user_demo_poll_1')) || null;
+        } catch (e) {
+            savedDemographics = null;
+        }
+
+        function getValidatedDemographics() {
+            const ageInput = document.getElementById('resp-age');
+            const genderInput = document.getElementById('resp-gender');
+            const educationInput = document.getElementById('resp-education');
+            const errorEl = document.getElementById('demo-error');
+
+            const age = Number(ageInput.value);
+            const gender = genderInput.value.trim();
+            const education = educationInput.value.trim();
+
+            if (!ageInput.value || Number.isNaN(age) || age < 10 || age > 100) {
+                errorEl.textContent = 'Masukkan umur yang valid (10–100 tahun) terlebih dahulu.';
+                errorEl.classList.remove('hidden');
+                ageInput.focus();
+                return null;
+            }
+            if (!gender) {
+                errorEl.textContent = 'Silakan pilih jenis kelamin terlebih dahulu.';
+                errorEl.classList.remove('hidden');
+                genderInput.focus();
+                return null;
+            }
+            if (!education) {
+                errorEl.textContent = 'Silakan pilih tingkat pendidikan terlebih dahulu.';
+                errorEl.classList.remove('hidden');
+                educationInput.focus();
+                return null;
+            }
+
+            errorEl.classList.add('hidden');
+            return { age, gender, education };
+        }
+
+        function syncDemographicsUI() {
+            const demoBox = document.getElementById('demographics-box');
+            const summaryEl = document.getElementById('demographics-summary');
+
+            if (hasVoted && savedDemographics) {
+                demoBox.classList.add('hidden');
+                summaryEl.classList.remove('hidden');
+                summaryEl.innerHTML = `
+                    <span class="font-semibold">Responden:</span>
+                    <span>${savedDemographics.age} tahun</span>
+                    <span>•</span>
+                    <span>${savedDemographics.gender}</span>
+                    <span>•</span>
+                    <span>${savedDemographics.education}</span>
+                `;
+            } else {
+                demoBox.classList.remove('hidden');
+                summaryEl.classList.add('hidden');
+            }
+        }
 
         async function loadPollData() {
             try {
@@ -91,6 +218,8 @@
         }
 
         function renderPoll() {
+            syncDemographicsUI();
+
             const container = document.getElementById('poll-options');
             const totalVotes = pollData.reduce((sum, item) => sum + item.votes, 0);
             document.getElementById('total-votes').innerText = `${totalVotes.toLocaleString('id-ID')} Suara masuk`;
@@ -161,6 +290,10 @@
 
         async function submitVote(id) {
             if (hasVoted || isSubmitting) return;
+
+            const demographics = getValidatedDemographics();
+            if (!demographics) return;
+
             isSubmitting = true;
             const statusEl = document.getElementById('status-msg');
             statusEl.className = 'text-blue-600 font-medium';
@@ -168,13 +301,18 @@
             renderPoll();
 
             try {
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/increment_vote`, {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_poll_vote`, {
                     method: 'POST',
                     headers: {
                         'apikey': SUPABASE_KEY,
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ opt_id: id })
+                    body: JSON.stringify({
+                        opt_id: id,
+                        resp_age: demographics.age,
+                        resp_gender: demographics.gender,
+                        resp_education: demographics.education
+                    })
                 });
 
                 if (!response.ok) {
@@ -184,8 +322,10 @@
 
                 hasVoted = true;
                 selectedOptionId = id;
+                savedDemographics = demographics;
                 localStorage.setItem('user_voted_poll_1', 'true');
                 localStorage.setItem('user_choice_poll_1', id);
+                localStorage.setItem('user_demo_poll_1', JSON.stringify(demographics));
                 isSubmitting = false;
 
                 await loadPollData();
